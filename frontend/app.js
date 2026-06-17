@@ -110,10 +110,52 @@ function renderAssignments() {
     .join("");
 }
 
+function statusLabel(status) {
+  const map = {
+    submitted: { text: "待批改", cls: "warning" },
+    reviewed: { text: "已批改", cls: "" },
+    rejected: { text: "需重做", cls: "danger" },
+  };
+  return map[status] || { text: status, cls: "" };
+}
+
+function renderHistory(history, currentStatus) {
+  if (!history || history.length === 0) return "";
+  const items = history
+    .slice()
+    .sort((a, b) => new Date(a.submittedAt) - new Date(b.submittedAt))
+    .map((entry, idx) => {
+      const label = statusLabel(entry.status);
+      return `
+        <div class="history-item">
+          <div class="history-header">
+            <span class="history-version">第 ${entry.version || idx + 1} 次提交</span>
+            <span class="pill ${label.cls}">${label.text}</span>
+            <span class="history-time">${new Date(entry.submittedAt).toLocaleString("zh-CN")}</span>
+          </div>
+          <div class="history-content">
+            <p><strong>提交内容：</strong>${entry.content}</p>
+            ${entry.score != null ? `<p><strong>得分：</strong>${entry.score}</p>` : ""}
+            ${entry.feedback ? `<p><strong>评语：</strong>${entry.feedback}</p>` : ""}
+            ${entry.rejectReason ? `<p><strong>驳回理由：</strong>${entry.rejectReason}</p>` : ""}
+          </div>
+        </div>
+      `;
+    })
+    .join("");
+  return `<div class="history-box"><h4>历史提交记录</h4>${items}</div>`;
+}
+
 function renderSubmissions() {
   $("#submissionList").innerHTML = state.submissions
     .map((item) => {
-      const reviewed = item.status === "reviewed";
+      const label = statusLabel(item.status);
+      const canReview = item.status === "submitted";
+      const isRejected = item.status === "rejected";
+      const rejectWarning =
+        item.rejectCount >= 2
+          ? `<p class="reject-warning">⚠️ 该提交已多次被驳回（${item.rejectCount} 次）</p>`
+          : "";
       return `
         <article class="item">
           <div>
@@ -121,18 +163,39 @@ function renderSubmissions() {
             <p>${item.content}</p>
             <div class="meta">
               <span>提交 ${new Date(item.submittedAt).toLocaleString("zh-CN")}</span>
-              ${reviewed ? `<span>得分 ${item.score}</span><span>${item.feedback || "无评语"}</span>` : ""}
+              ${item.status === "reviewed" ? `<span>得分 ${item.score}</span>` : ""}
+              ${item.status === "reviewed" && item.feedback ? `<span>${item.feedback}</span>` : ""}
+              ${isRejected && item.rejectReason ? `<span class="danger-text">驳回理由：${item.rejectReason}</span>` : ""}
+              ${item.rejectCount > 0 ? `<span>驳回次数：${item.rejectCount}</span>` : ""}
             </div>
+            ${rejectWarning}
+            ${renderHistory(item.history, item.status)}
           </div>
-          ${
-            reviewed
-              ? '<span class="pill">已批改</span>'
-              : `<form class="review-form" data-id="${item.id}">
-                  <label>分数<input name="score" type="number" min="0" max="100" required /></label>
-                  <label>评语<input name="feedback" placeholder="给学生的反馈" /></label>
-                  <button type="submit">批改</button>
-                </form>`
-          }
+          <div>
+            <span class="pill ${label.cls}">${label.text}</span>
+            ${
+              canReview
+                ? `<div class="review-actions">
+                    <form class="review-form" data-id="${item.id}" data-action="review">
+                      <label>分数<input name="score" type="number" min="0" max="100" required /></label>
+                      <label>评语<input name="feedback" placeholder="给学生的反馈" /></label>
+                      <button type="submit" class="btn-primary">批改通过</button>
+                    </form>
+                    <form class="reject-form" data-id="${item.id}" data-action="reject">
+                      <label>驳回理由<textarea name="rejectReason" placeholder="必填：说明驳回原因和重做要求" required class="wide"></textarea></label>
+                      <div class="reject-warning-inline">
+                        ${
+                          item.rejectCount >= 2
+                            ? '<span class="reject-warning-text">⚠️ 该提交已多次被驳回，操作后将继续。</span>'
+                            : ""
+                        }
+                      </div>
+                      <button type="submit" class="btn-danger">驳回重做</button>
+                    </form>
+                  </div>`
+                : ""
+            }
+          </div>
         </article>
       `;
     })
@@ -220,12 +283,43 @@ function bindForms() {
     submitForm(event.currentTarget, "/api/progress", "进度已更新");
   });
   $("#submissionList").addEventListener("submit", async (event) => {
-    if (!event.target.classList.contains("review-form")) return;
+    const isReview = event.target.classList.contains("review-form");
+    const isReject = event.target.classList.contains("reject-form");
+    if (!isReview && !isReject) return;
     event.preventDefault();
+
+    const formDataObj = formData(event.target);
+    const submissionId = event.target.dataset.id;
+
+    if (isReject) {
+      if (!formDataObj.rejectReason || !formDataObj.rejectReason.trim()) {
+        toast("驳回理由为必填项");
+        return;
+      }
+      const submission = state.submissions.find((s) => s.id === submissionId);
+      if (submission && submission.rejectCount >= 2) {
+        const confirmed = window.confirm(
+          `该提交已多次被驳回（${submission.rejectCount}次），是否继续驳回？`,
+        );
+        if (!confirmed) return;
+      }
+      try {
+        await request(`/api/submissions/${submissionId}`, {
+          method: "PATCH",
+          body: JSON.stringify({ action: "reject", rejectReason: formDataObj.rejectReason }),
+        });
+        await load();
+        toast("已驳回，学生需重做");
+      } catch (error) {
+        toast(error.message);
+      }
+      return;
+    }
+
     try {
-      await request(`/api/submissions/${event.target.dataset.id}`, {
+      await request(`/api/submissions/${submissionId}`, {
         method: "PATCH",
-        body: JSON.stringify(formData(event.target)),
+        body: JSON.stringify(formDataObj),
       });
       await load();
       toast("批改已保存");

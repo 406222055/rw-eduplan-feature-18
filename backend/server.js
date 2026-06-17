@@ -81,9 +81,12 @@ const defaultData = {
       content: "已完成，错题集中在图像平移。",
       score: 86,
       feedback: "订正第 6 题，注意截距含义。",
+      rejectReason: "",
+      rejectCount: 0,
       status: "reviewed",
       submittedAt: "2026-06-17T11:30:00.000Z",
       reviewedAt: "2026-06-17T13:00:00.000Z",
+      history: [],
     },
     {
       id: "submission-2",
@@ -92,9 +95,12 @@ const defaultData = {
       content: "摘要已提交，需要老师看结构。",
       score: null,
       feedback: "",
+      rejectReason: "",
+      rejectCount: 0,
       status: "submitted",
       submittedAt: "2026-06-17T12:10:00.000Z",
       reviewedAt: null,
+      history: [],
     },
   ],
   progress: [
@@ -205,11 +211,14 @@ function summarize(data) {
     ? Math.round(reviewed.reduce((sum, item) => sum + Number(item.score || 0), 0) / reviewed.length)
     : 0;
   const attentionCount = data.progress.filter((item) => item.risk === "attention").length;
+  const pendingReview = data.submissions.filter(
+    (item) => item.status === "submitted" || item.status === "rejected",
+  ).length;
   return {
     classCount: data.classes.length,
     scheduleCount: data.schedules.length,
     assignmentCount: data.assignments.length,
-    pendingReview: data.submissions.filter((item) => item.status === "submitted").length,
+    pendingReview,
     averageScore,
     attentionCount,
   };
@@ -280,9 +289,12 @@ function createSubmission(payload) {
     content: payload.content.trim(),
     score: null,
     feedback: "",
+    rejectReason: "",
+    rejectCount: 0,
     status: "submitted",
     submittedAt: new Date().toISOString(),
     reviewedAt: null,
+    history: [],
   };
 }
 
@@ -342,6 +354,33 @@ async function handleApi(req, res, pathname) {
       if (!data.assignments.some((item) => item.id === payload.assignmentId)) {
         return sendJson(res, 404, { message: "作业不存在" });
       }
+      const existing = data.submissions.find(
+        (item) =>
+          item.assignmentId === payload.assignmentId &&
+          item.studentName === payload.studentName &&
+          item.status === "rejected",
+      );
+      if (existing) {
+        existing.history.push({
+          content: existing.content,
+          score: existing.score,
+          feedback: existing.feedback,
+          rejectReason: existing.rejectReason,
+          status: existing.status,
+          submittedAt: existing.submittedAt,
+          reviewedAt: existing.reviewedAt,
+          version: existing.history.length + 1,
+        });
+        existing.content = payload.content.trim();
+        existing.score = null;
+        existing.feedback = "";
+        existing.rejectReason = "";
+        existing.status = "submitted";
+        existing.submittedAt = new Date().toISOString();
+        existing.reviewedAt = null;
+        writeData(data);
+        return sendJson(res, 200, existing);
+      }
       const submission = createSubmission(payload);
       data.submissions.push(submission);
       writeData(data);
@@ -352,6 +391,20 @@ async function handleApi(req, res, pathname) {
       const targetId = pathname.split("/").pop();
       const target = data.submissions.find((item) => item.id === targetId);
       if (!target) return sendJson(res, 404, { message: "提交记录不存在" });
+
+      if (payload.action === "reject") {
+        const rejectReason = (payload.rejectReason || "").trim();
+        if (!rejectReason) {
+          return sendJson(res, 400, { message: "驳回理由为必填项" });
+        }
+        target.rejectReason = rejectReason;
+        target.rejectCount = (target.rejectCount || 0) + 1;
+        target.status = "rejected";
+        target.reviewedAt = new Date().toISOString();
+        writeData(data);
+        return sendJson(res, 200, target);
+      }
+
       const score = Number(payload.score);
       if (!Number.isFinite(score) || score < 0 || score > 100) {
         return sendJson(res, 400, { message: "分数必须在 0 到 100 之间" });

@@ -315,7 +315,9 @@ button[type="submit"],
   .summary-grid,
   .form-grid,
   .item,
-  .review-form {
+  .review-form,
+  .reject-form,
+  .review-actions {
     grid-template-columns: 1fr;
   }
 
@@ -326,4 +328,163 @@ button[type="submit"],
   .metric {
     min-height: 94px;
   }
+}
+
+.review-actions {
+  display: grid;
+  gap: 12px;
+  margin-top: 10px;
+  min-width: min(460px, 100%);
+}
+
+.review-form {
+  display: grid;
+  grid-template-columns: 90px minmax(180px, 1fr) auto;
+  gap: 10px;
+  align-items: end;
+  min-width: min(460px, 100%);
+}
+
+.reject-form {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 10px;
+  align-items: end;
+  min-width: min(460px, 100%);
+}
+
+.reject-form label {
+  grid-column: span 2;
+}
+
+.reject-form label textarea {
+  min-height: 70px;
+}
+
+.btn-primary {
+  background: var(--primary) !important;
+  color: white !important;
+  min-height: 42px;
+  align-self: end;
+  border: 0;
+  border-radius: 6px;
+  padding: 0 18px;
+  font-weight: 800;
+  cursor: pointer;
+}
+
+.btn-primary:hover {
+  background: var(--primary-dark) !important;
+}
+
+.btn-danger {
+  background: var(--danger) !important;
+  color: white !important;
+  min-height: 42px;
+  align-self: end;
+  border: 0;
+  border-radius: 6px;
+  padding: 0 18px;
+  font-weight: 800;
+  cursor: pointer;
+}
+
+.btn-danger:hover {
+  background: #8a1c14 !important;
+}
+
+.danger-text {
+  color: var(--danger);
+  font-weight: 600;
+}
+
+.reject-warning {
+  margin: 10px 0 0;
+  padding: 8px 12px;
+  background: #fff7ed;
+  border: 1px solid #fed7aa;
+  border-radius: 6px;
+  color: #9a3412;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.reject-warning-inline {
+  grid-column: span 2;
+  margin: -4px 0 2px;
+}
+
+.reject-warning-text {
+  color: #9a3412;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.history-box {
+  margin-top: 14px;
+  padding: 14px;
+  background: #f3f4f6;
+  border: 1px solid #e5e7eb;
+  border-radius: 8px;
+}
+
+.history-box h4 {
+  margin: 0 0 12px;
+  font-size: 14px;
+  color: #374151;
+}
+
+.history-item {
+  padding: 12px;
+  margin-bottom: 10px;
+  background: white;
+  border: 1px solid #e5e7eb;
+  border-radius: 6px;
+}
+
+.history-item:last-child {
+  margin-bottom: 0;
+}
+
+.history-header {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  align-items: center;
+  margin-bottom: 8px;
+  padding-bottom: 8px;
+  border-bottom: 1px dashed #e5e7eb;
+}
+
+.history-version {
+  font-weight: 700;
+  color: #1f2937;
+  font-size: 13px;
+}
+
+.history-time {
+  margin-left: auto;
+  color: #6b7280;
+  font-size: 12px;
+}
+
+.history-content p {
+  margin: 6px 0;
+  font-size: 13px;
+  line-height: 1.6;
+}
+
+.history-content p strong {
+  color: #374151;
+  margin-right: 4px;
+}
+
+.review-box {
+  margin-top: 0;
+}
+
+.review-box h2 {
+  margin: 0 0 16px;
+  font-size: 18px;
+  color: var(--primary-dark);
 }

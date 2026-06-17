@@ -88,20 +88,47 @@
       "content": "已完成，错题集中在图像平移。",
       "score": 86,
       "feedback": "订正第 6 题，注意截距含义。",
+      "rejectReason": "",
+      "rejectCount": 0,
       "status": "reviewed",
       "submittedAt": "2026-06-17T11:30:00.000Z",
-      "reviewedAt": "2026-06-17T13:00:00.000Z"
+      "reviewedAt": "2026-06-17T13:00:00.000Z",
+      "history": []
     },
     {
       "id": "submission-2",
       "assignmentId": "assignment-2",
       "studentName": "李思源",
-      "content": "摘要已提交，需要老师看结构。",
+      "content": "最终版重新提交：1. 主旨：AI正在变革教育方式。2. 应用场景：个性化学习路径、自动批改系统、AI助教。3. 个人观点：技术是手段，教育的核心还是人与人的连接。共120字。",
       "score": null,
       "feedback": "",
-      "status": "submitted",
-      "submittedAt": "2026-06-17T12:10:00.000Z",
-      "reviewedAt": null
+      "rejectReason": "虽然结构清晰，但内容深度不够，建议加入具体的案例分析。",
+      "rejectCount": 3,
+      "status": "rejected",
+      "submittedAt": "2026-06-17T11:56:53.214Z",
+      "reviewedAt": "2026-06-17T11:56:53.217Z",
+      "history": [
+        {
+          "content": "摘要已提交，需要老师看结构。",
+          "score": null,
+          "feedback": "",
+          "rejectReason": "内容太少，只有一行描述，需要补充更多细节，不少于80字。",
+          "status": "rejected",
+          "submittedAt": "2026-06-17T12:10:00.000Z",
+          "reviewedAt": "2026-06-17T11:56:53.203Z",
+          "version": 1
+        },
+        {
+          "content": "这是重新提交的作业内容。本文讲述了人工智能在教育领域的应用，包括个性化学习、智能批改、虚拟助手等方面。通过AI技术，教师可以更高效地批改作业，学生也能获得即时反馈。文章最后强调，AI是辅助工具，不能替代教师的人文关怀。",
+          "score": null,
+          "feedback": "",
+          "rejectReason": "结构还是不够清晰，建议分点阐述，并且加入个人理解和观点。",
+          "status": "rejected",
+          "submittedAt": "2026-06-17T11:56:53.207Z",
+          "reviewedAt": "2026-06-17T11:56:53.210Z",
+          "version": 2
+        }
+      ]
     }
   ],
   "progress": [
