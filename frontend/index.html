@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>rw-eduplan 在线教育排课作业系统</title>
+    <link rel="stylesheet" href="./styles.css" />
+  </head>
+  <body>
+    <header class="app-header">
+      <div>
+        <p class="eyebrow">rw-eduplan</p>
+        <h1>在线教育排课、作业与学习进度</h1>
+      </div>
+      <button id="refreshBtn" class="icon-button" title="刷新数据" aria-label="刷新数据">↻</button>
+    </header>
+
+    <main>
+      <section class="summary-grid" id="summary"></section>
+
+      <section class="workspace">
+        <nav class="tabs" aria-label="功能切换">
+          <button class="tab active" data-tab="schedule">排课</button>
+          <button class="tab" data-tab="assignment">作业</button>
+          <button class="tab" data-tab="submission">提交批改</button>
+          <button class="tab" data-tab="progress">学习进度</button>
+        </nav>
+
+        <div class="panel active" id="schedulePanel">
+          <form id="scheduleForm" class="form-grid">
+            <label>课程主题<input name="title" required placeholder="例：几何模型训练" /></label>
+            <label>班级<select name="classId" required></select></label>
+            <label>老师<select name="teacherId" required></select></label>
+            <label>教室<input name="room" required placeholder="例：C301" /></label>
+            <label>上课时间<input name="startsAt" required type="datetime-local" /></label>
+            <label>下课时间<input name="endsAt" required type="datetime-local" /></label>
+            <button type="submit">新增排课</button>
+          </form>
+          <div class="list" id="scheduleList"></div>
+        </div>
+
+        <div class="panel" id="assignmentPanel">
+          <form id="assignmentForm" class="form-grid">
+            <label>作业标题<input name="title" required placeholder="例：阅读理解第 3 组" /></label>
+            <label>班级<select name="classId" required></select></label>
+            <label>老师<select name="teacherId" required></select></label>
+            <label>截止日期<input name="dueDate" required type="date" /></label>
+            <label class="wide">作业要求<textarea name="description" required placeholder="写清楚提交内容和要求"></textarea></label>
+            <button type="submit">发布作业</button>
+          </form>
+          <div class="list" id="assignmentList"></div>
+        </div>
+
+        <div class="panel" id="submissionPanel">
+          <form id="submissionForm" class="form-grid">
+            <label>选择作业<select name="assignmentId" required></select></label>
+            <label>学生姓名<input name="studentName" required placeholder="例：赵明远" /></label>
+            <label class="wide">提交内容<textarea name="content" required placeholder="填写作业完成情况"></textarea></label>
+            <button type="submit">提交作业</button>
+          </form>
+          <div class="review-box">
+            <h2>待批改与已批改</h2>
+            <div class="list" id="submissionList"></div>
+          </div>
+        </div>
+
+        <div class="panel" id="progressPanel">
+          <form id="progressForm" class="form-grid">
+            <label>学生姓名<input name="studentName" required placeholder="例：赵明远" /></label>
+            <label>班级<select name="classId" required></select></label>
+            <label>课程<input name="courseName" required placeholder="例：数学提高" /></label>
+            <label>已上课时<input name="completedLessons" type="number" min="0" required /></label>
+            <label>总课时<input name="totalLessons" type="number" min="1" required /></label>
+            <label>掌握度<input name="mastery" type="number" min="0" max="100" required /></label>
+            <label class="wide">进度备注<textarea name="note" placeholder="记录当前问题和下一步安排"></textarea></label>
+            <button type="submit">更新进度</button>
+          </form>
+          <div class="list" id="progressList"></div>
+        </div>
+      </section>
+    </main>
+
+    <div id="toast" class="toast" role="status" aria-live="polite"></div>
+    <script src="./app.js"></script>
+  </body>
+</html>
