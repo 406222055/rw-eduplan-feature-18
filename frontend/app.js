@@ -119,17 +119,31 @@ function statusLabel(status) {
   return map[status] || { text: status, cls: "" };
 }
 
-function renderHistory(history, currentStatus) {
-  if (!history || history.length === 0) return "";
-  const items = history
-    .slice()
-    .sort((a, b) => new Date(a.submittedAt) - new Date(b.submittedAt))
+function renderHistory(item) {
+  const all = [
+    ...(item.history || []).map((entry) => ({ ...entry, isCurrent: false })),
+    {
+      content: item.content,
+      score: item.score,
+      feedback: item.feedback,
+      rejectReason: item.rejectReason,
+      status: item.status,
+      submittedAt: item.submittedAt,
+      reviewedAt: item.reviewedAt,
+      version: (item.history?.length || 0) + 1,
+      isCurrent: true,
+    },
+  ];
+  all.sort((a, b) => new Date(a.submittedAt) - new Date(b.submittedAt));
+  const items = all
     .map((entry, idx) => {
       const label = statusLabel(entry.status);
+      const currentBadge = entry.isCurrent ? '<span class="history-current">当前</span>' : "";
       return `
-        <div class="history-item">
+        <div class="history-item ${entry.isCurrent ? "history-item-current" : ""}">
           <div class="history-header">
             <span class="history-version">第 ${entry.version || idx + 1} 次提交</span>
+            ${currentBadge}
             <span class="pill ${label.cls}">${label.text}</span>
             <span class="history-time">${new Date(entry.submittedAt).toLocaleString("zh-CN")}</span>
           </div>
@@ -138,12 +152,13 @@ function renderHistory(history, currentStatus) {
             ${entry.score != null ? `<p><strong>得分：</strong>${entry.score}</p>` : ""}
             ${entry.feedback ? `<p><strong>评语：</strong>${entry.feedback}</p>` : ""}
             ${entry.rejectReason ? `<p><strong>驳回理由：</strong>${entry.rejectReason}</p>` : ""}
+            ${entry.reviewedAt ? `<p><strong>批改时间：</strong>${new Date(entry.reviewedAt).toLocaleString("zh-CN")}</p>` : ""}
           </div>
         </div>
       `;
     })
     .join("");
-  return `<div class="history-box"><h4>历史提交记录</h4>${items}</div>`;
+  return `<div class="history-box"><h4>提交记录（共 ${all.length} 次）</h4>${items}</div>`;
 }
 
 function renderSubmissions() {
@@ -152,24 +167,31 @@ function renderSubmissions() {
       const label = statusLabel(item.status);
       const canReview = item.status === "submitted";
       const isRejected = item.status === "rejected";
+      const totalCount = (item.history?.length || 0) + 1;
       const rejectWarning =
         item.rejectCount >= 2
           ? `<p class="reject-warning">⚠️ 该提交已多次被驳回（${item.rejectCount} 次）</p>`
           : "";
+      const latestSummary = [];
+      if (item.status === "reviewed") {
+        if (item.score != null) latestSummary.push(`得分 ${item.score}`);
+        if (item.feedback) latestSummary.push(item.feedback);
+      }
+      if (isRejected && item.rejectReason) {
+        latestSummary.push(`<span class="danger-text">驳回理由：${item.rejectReason}</span>`);
+      }
+      if (item.rejectCount > 0) latestSummary.push(`驳回次数：${item.rejectCount}`);
       return `
         <article class="item">
           <div>
             <h3>${item.studentName} · ${item.assignmentTitle}</h3>
-            <p>${item.content}</p>
             <div class="meta">
-              <span>提交 ${new Date(item.submittedAt).toLocaleString("zh-CN")}</span>
-              ${item.status === "reviewed" ? `<span>得分 ${item.score}</span>` : ""}
-              ${item.status === "reviewed" && item.feedback ? `<span>${item.feedback}</span>` : ""}
-              ${isRejected && item.rejectReason ? `<span class="danger-text">驳回理由：${item.rejectReason}</span>` : ""}
-              ${item.rejectCount > 0 ? `<span>驳回次数：${item.rejectCount}</span>` : ""}
+              <span>最新提交 ${new Date(item.submittedAt).toLocaleString("zh-CN")}</span>
+              <span>共 ${totalCount} 次提交</span>
+              ${latestSummary.map((s) => `<span>${s}</span>`).join("")}
             </div>
             ${rejectWarning}
-            ${renderHistory(item.history, item.status)}
+            ${renderHistory(item)}
           </div>
           <div>
             <span class="pill ${label.cls}">${label.text}</span>
@@ -295,13 +317,6 @@ function bindForms() {
       if (!formDataObj.rejectReason || !formDataObj.rejectReason.trim()) {
         toast("驳回理由为必填项");
         return;
-      }
-      const submission = state.submissions.find((s) => s.id === submissionId);
-      if (submission && submission.rejectCount >= 2) {
-        const confirmed = window.confirm(
-          `该提交已多次被驳回（${submission.rejectCount}次），是否继续驳回？`,
-        );
-        if (!confirmed) return;
       }
       try {
         await request(`/api/submissions/${submissionId}`, {

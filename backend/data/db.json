@@ -99,33 +99,33 @@
       "id": "submission-2",
       "assignmentId": "assignment-2",
       "studentName": "李思源",
-      "content": "最终版重新提交：1. 主旨：AI正在变革教育方式。2. 应用场景：个性化学习路径、自动批改系统、AI助教。3. 个人观点：技术是手段，教育的核心还是人与人的连接。共120字。",
+      "content": "重新提交v2：1. 主旨... 2. 应用... 3. 个人观点...",
       "score": null,
       "feedback": "",
-      "rejectReason": "虽然结构清晰，但内容深度不够，建议加入具体的案例分析。",
+      "rejectReason": "第3次驳回：建议加入具体案例。",
       "rejectCount": 3,
       "status": "rejected",
-      "submittedAt": "2026-06-17T11:56:53.214Z",
-      "reviewedAt": "2026-06-17T11:56:53.217Z",
+      "submittedAt": "2026-06-17T12:08:43.435Z",
+      "reviewedAt": "2026-06-17T12:08:43.438Z",
       "history": [
         {
           "content": "摘要已提交，需要老师看结构。",
           "score": null,
           "feedback": "",
-          "rejectReason": "内容太少，只有一行描述，需要补充更多细节，不少于80字。",
+          "rejectReason": "第1次驳回：内容太短。",
           "status": "rejected",
           "submittedAt": "2026-06-17T12:10:00.000Z",
-          "reviewedAt": "2026-06-17T11:56:53.203Z",
+          "reviewedAt": "2026-06-17T12:08:43.427Z",
           "version": 1
         },
         {
-          "content": "这是重新提交的作业内容。本文讲述了人工智能在教育领域的应用，包括个性化学习、智能批改、虚拟助手等方面。通过AI技术，教师可以更高效地批改作业，学生也能获得即时反馈。文章最后强调，AI是辅助工具，不能替代教师的人文关怀。",
+          "content": "重新提交v1：本文讲述了AI在教育中的应用，包括个性化学习、智能批改等方向...",
           "score": null,
           "feedback": "",
-          "rejectReason": "结构还是不够清晰，建议分点阐述，并且加入个人理解和观点。",
+          "rejectReason": "第2次驳回：缺少个人观点。",
           "status": "rejected",
-          "submittedAt": "2026-06-17T11:56:53.207Z",
-          "reviewedAt": "2026-06-17T11:56:53.210Z",
+          "submittedAt": "2026-06-17T12:08:43.429Z",
+          "reviewedAt": "2026-06-17T12:08:43.432Z",
           "version": 2
         }
       ]

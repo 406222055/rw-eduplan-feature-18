@@ -488,3 +488,21 @@ button[type="submit"],
   font-size: 18px;
   color: var(--primary-dark);
 }
+
+.history-current {
+  display: inline-flex;
+  align-items: center;
+  min-height: 22px;
+  padding: 0 8px;
+  border-radius: 4px;
+  background: var(--primary);
+  color: white;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.5px;
+}
+
+.history-item-current {
+  border: 2px solid var(--primary);
+  background: #f0faf4;
+}
