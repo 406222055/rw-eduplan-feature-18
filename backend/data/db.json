@@ -99,34 +99,44 @@
       "id": "submission-2",
       "assignmentId": "assignment-2",
       "studentName": "李思源",
-      "content": "重新提交v2：1. 主旨... 2. 应用... 3. 个人观点...",
+      "content": "v3 最新重新提交",
       "score": null,
       "feedback": "",
-      "rejectReason": "第3次驳回：建议加入具体案例。",
+      "rejectReason": "",
       "rejectCount": 3,
-      "status": "rejected",
-      "submittedAt": "2026-06-17T12:08:43.435Z",
-      "reviewedAt": "2026-06-17T12:08:43.438Z",
+      "status": "submitted",
+      "submittedAt": "2026-06-17T12:25:32.164Z",
+      "reviewedAt": null,
       "history": [
         {
           "content": "摘要已提交，需要老师看结构。",
           "score": null,
           "feedback": "",
-          "rejectReason": "第1次驳回：内容太短。",
+          "rejectReason": "R1",
           "status": "rejected",
           "submittedAt": "2026-06-17T12:10:00.000Z",
-          "reviewedAt": "2026-06-17T12:08:43.427Z",
+          "reviewedAt": "2026-06-17T12:24:28.896Z",
           "version": 1
         },
         {
-          "content": "重新提交v1：本文讲述了AI在教育中的应用，包括个性化学习、智能批改等方向...",
+          "content": "v1",
           "score": null,
           "feedback": "",
-          "rejectReason": "第2次驳回：缺少个人观点。",
+          "rejectReason": "R2",
           "status": "rejected",
-          "submittedAt": "2026-06-17T12:08:43.429Z",
-          "reviewedAt": "2026-06-17T12:08:43.432Z",
+          "submittedAt": "2026-06-17T12:24:28.904Z",
+          "reviewedAt": "2026-06-17T12:24:28.916Z",
           "version": 2
+        },
+        {
+          "content": "v2",
+          "score": null,
+          "feedback": "",
+          "rejectReason": "R3",
+          "status": "rejected",
+          "submittedAt": "2026-06-17T12:24:28.918Z",
+          "reviewedAt": "2026-06-17T12:24:28.922Z",
+          "version": 3
         }
       ]
     }

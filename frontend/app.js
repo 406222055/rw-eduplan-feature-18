@@ -170,7 +170,7 @@ function renderSubmissions() {
       const totalCount = (item.history?.length || 0) + 1;
       const rejectWarning =
         item.rejectCount >= 2
-          ? `<p class="reject-warning">⚠️ 该提交已多次被驳回（${item.rejectCount} 次）</p>`
+          ? `<p class="reject-warning">⚠️ 该提交已多次被驳回</p>`
           : "";
       const latestSummary = [];
       if (item.status === "reviewed") {
@@ -180,7 +180,6 @@ function renderSubmissions() {
       if (isRejected && item.rejectReason) {
         latestSummary.push(`<span class="danger-text">驳回理由：${item.rejectReason}</span>`);
       }
-      if (item.rejectCount > 0) latestSummary.push(`驳回次数：${item.rejectCount}`);
       return `
         <article class="item">
           <div>
@@ -208,7 +207,7 @@ function renderSubmissions() {
                       <div class="reject-warning-inline">
                         ${
                           item.rejectCount >= 2
-                            ? '<span class="reject-warning-text">⚠️ 该提交已多次被驳回，操作后将继续。</span>'
+                            ? '<span class="reject-warning-text">⚠️ 该提交已多次被驳回</span>'
                             : ""
                         }
                       </div>
